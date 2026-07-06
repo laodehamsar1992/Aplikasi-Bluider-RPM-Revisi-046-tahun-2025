@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RPP Merdeka - Prompt Builder Premium</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Animasi transisi yang halus */
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Scrollbar kustom untuk UI yang lebih baik */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans text-slate-800">
+
+    <!-- NAVIGASI ATAS -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center space-x-3">
+                    <div class="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 text-white shadow-md shadow-indigo-100">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold tracking-tight text-slate-900 font-display">Prompt Builder</h1>
+                        <p class="text-xs text-slate-500">Perencanaan Pembelajaran Merdeka HTML</p>
+                    </div>
+                </div>
+
+                <!-- Pemuat Preset Cepat -->
+                <div class="flex items-center space-x-2">
+                    <span class="text-xs text-slate-500 font-medium hidden md:inline">Gunakan Preset Contoh:</span>
+                    <select id="presetSelector" onchange="loadPreset()" class="text-xs bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium py-1.5 px-3 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+                        <option value="">-- Pilih Topik Pembelajaran --</option>
+                        <option value="math">Sains & Matematika (Pecahan Kelas 4)</option>
+                        <option value="science">IPAS (Gaya & Pengaruhnya Kelas 5)</option>
+                        <option value="indonesia">Bahasa Indonesia (Teks Prosedur Kelas 7)</option>
+                        <option value="english">Bahasa Inggris (Descriptive Text Kelas 10)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:flex-row gap-8">
+        
+        <!-- PANEL KIRI: FORMULIR -->
+        <div class="w-full lg:w-3/5 flex flex-col bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <!-- Tab Navigasi -->
+            <div class="flex border-b border-slate-200 bg-slate-50/50 p-1.5">
+                <button onclick="switchTab('tab-identitas')" id="btn-tab-identitas" class="flex-1 py-2 px-3 text-xs md:text-sm font-semibold rounded-lg text-indigo-600 bg-white shadow-sm border border-slate-200/50 transition-all duration-150">
+                    1. Identitas & Desain
+                </button>
+                <button onclick="switchTab('tab-kegiatan')" id="btn-tab-kegiatan" class="flex-1 py-2 px-3 text-xs md:text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white/50 transition-all duration-150">
+                    2. Pengalaman Belajar
+                </button>
+                <button onclick="switchTab('tab-asesmen')" id="btn-tab-asesmen" class="flex-1 py-2 px-3 text-xs md:text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white/50 transition-all duration-150">
+                    3. Asesmen & Refleksi
+                </button>
+            </div>
+
+            <!-- Isi Formulir -->
+            <div class="p-6 flex-grow overflow-y-auto max-h-[68vh]">
+                
+                <!-- TAB 1: IDENTITAS & DESAIN PEMBELAJARAN -->
+                <div id="tab-identitas" class="tab-content active space-y-6">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-1.5 h-4 bg-indigo-500 rounded-full"></span>
+                            Informasi Umum
+                        </h3>
+                        <p class="text-xs text-slate-500">Isi data pokok administrasi perencanaan pembelajaran.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Mata Pelajaran (Dropdown + Manual) -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Mata Pelajaran</label>
+                            <div class="space-y-1.5">
+                                <select id="mapelSelect" onchange="handleMapelChange()" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="Matematika">Matematika</option>
+                                    <option value="Ilmu Pengetahuan Alam dan Sosial (IPAS)">IPAS (Sains)</option>
+                                    <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+                                    <option value="Bahasa Inggris">Bahasa Inggris</option>
+                                    <option value="Pendidikan Pancasila">Pendidikan Pancasila</option>
+                                    <option value="Pendidikan Agama Islam">Pendidikan Agama Islam</option>
+                                    <option value="Seni Budaya">Seni Budaya</option>
+                                    <option value="Informatika">Informatika</option>
+                                    <option value="PJOK">PJOK</option>
+                                    <option value="LAINNYA">-- Tulis Manual / Lainnya --</option>
+                                </select>
+                                <input type="text" id="mapelManual" placeholder="Tulis mata pelajaran manual..." class="hidden w-full px-3.5 py-1.5 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50">
+                            </div>
+                        </div>
+
+                        <!-- Nama Guru & Asisten Gelar -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Guru</label>
+                            <input type="text" id="namaGuru" placeholder="Contoh: Budi Santoso" class="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <!-- Quick Gelar Tags -->
+                            <div class="flex flex-wrap gap-1 mt-1.5">
+                                <span class="text-[10px] text-slate-400 font-medium self-center mr-1">Gelar cepat:</span>
+                                <button type="button" onclick="appendGelar(', S.Pd.')" class="text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded">S.Pd.</button>
+                                <button type="button" onclick="appendGelar(', M.Pd.')" class="text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded">M.Pd.</button>
+                                <button type="button" onclick="appendGelar(', S.Pd.SD')" class="text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded">S.Pd.SD</button>
+                                <button type="button" onclick="appendGelar(', Gr.')" class="text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded">Gr.</button>
+                                <button type="button" onclick="clearGuruField()" class="text-[10px] bg-rose-50 hover:bg-rose-100 text-rose-600 px-1.5 py-0.5 rounded">Reset</button>
+                            </div>
+                        </div>
+
+                        <!-- Fase / Kelas Dropdown -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Fase / Kelas</label>
+                            <select id="faseKelas" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="Fase A / Kelas I">Fase A / Kelas I</option>
+                                <option value="Fase A / Kelas II">Fase A / Kelas II</option>
+                                <option value="Fase B / Kelas III">Fase B / Kelas III</option>
+                                <option value="Fase B / Kelas IV" selected>Fase B / Kelas IV</option>
+                                <option value="Fase C / Kelas V">Fase C / Kelas V</option>
+                                <option value="Fase C / Kelas VI">Fase C / Kelas VI</option>
+                                <option value="Fase D / Kelas VII">Fase D / Kelas VII</option>
+                                <option value="Fase D / Kelas VIII">Fase D / Kelas VIII</option>
+                                <option value="Fase D / Kelas IX">Fase D / Kelas IX</option>
+                                <option value="Fase E / Kelas X">Fase E / Kelas X</option>
+                                <option value="Fase F / Kelas XI">Fase F / Kelas XI</option>
+                                <option value="Fase F / Kelas XII">Fase F / Kelas XII</option>
+                            </select>
+                        </div>
+
+                        <!-- Semester & TA -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Semester & TA</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <select id="semester" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="I (Ganjil)" selected>I (Ganjil)</option>
+                                    <option value="II (Genap)">II (Genap)</option>
+                                </select>
+                                <select id="tahunAjaran" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="2025/2026">2025/2026</option>
+                                    <option value="2026/2027" selected>2026/2027</option>
+                                    <option value="2027/2028">2027/2028</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Materi Pokok (Dinamis + Manual) & Alokasi Waktu -->
+                        <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Materi Pokok</label>
+                                <div class="space-y-1.5">
+                                    <select id="materiSelect" onchange="handleMateriChange()" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                        <!-- Opsi diisi secara dinamis melalui JavaScript -->
+                                    </select>
+                                    <input type="text" id="materiManual" placeholder="Tulis materi pokok manual..." class="hidden w-full px-3.5 py-1.5 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Alokasi Waktu & Total Pertemuan</label>
+                                <select id="alokasiWaktu" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="2 Pertemuan (4 JP)">2 Pertemuan (4 JP)</option>
+                                    <option value="3 Pertemuan (6 JP)">3 Pertemuan (6 JP)</option>
+                                    <option value="4 Pertemuan (8 JP)" selected>4 Pertemuan (8 JP)</option>
+                                    <option value="6 Pertemuan (12 JP)">6 Pertemuan (12 JP)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Dimensi Profil Lulusan (Multi-select Interactive Badges) -->
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Dimensi Profil Lulusan (Klik untuk memilih)</label>
+                            <div class="flex flex-wrap gap-2 p-3 bg-slate-50 rounded-xl border border-slate-200">
+                                <button type="button" onclick="toggleProfilLulusan('Keimanan dan Ketakwaan terhadap Tuhan YME', this)" class="profil-lulusan-badge px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-white text-slate-600 transition-all duration-150 hover:bg-slate-100" title="Keimanan dan Ketakwaan terhadap Tuhan YME: Keyakinan teguh, menghayati nilai spiritual, berakhlak mulia, penuh kasih, bertanggung jawab.">
+                                    Keimanan & Ketakwaan
+                                </button>
+                                <button type="button" onclick="toggleProfilLulusan('Kewargaan', this)" class="profil-lulusan-badge px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-white text-slate-600 transition-all duration-150 hover:bg-slate-100" title="Kewargaan: Cinta tanah air, menaati aturan/norma, peduli, komitmen terhadap keberlanjutan manusia dan lingkungan.">
+                                    Kewargaan
+                                </button>
+                                <button type="button" onclick="toggleProfilLulusan('Penalaran Kritis', this)" class="profil-lulusan-badge px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-white text-slate-600 transition-all duration-150 hover:bg-slate-100" title="Penalaran Kritis: Berpikir logis, analitis, reflektif, mengevaluasi informasi, menganalisis masalah, pengambilan keputusan secara bijak.">
+                                    Penalaran Kritis
+                                </button>
+                                <button type="button" onclick="toggleProfilLulusan('Kreativitas', this)" class="profil-lulusan-badge px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-white text-slate-600 transition-all duration-150 hover:bg-slate-100" title="Kreativitas: Berpikir inovatif, fleksibel, orisinal, menciptakan solusi unik, melihat masalah dari berbagai sudut pandang.">
+                                    Kreativitas
+                                </button>
+                                <button type="button" onclick="toggleProfilLulusan('Kolaborasi', this)" class="profil-lulusan-badge px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-white text-slate-600 transition-all duration-150 hover:bg-slate-100" title="Kolaborasi: Kerja sama efektif, gotong royong mencapai tujuan bersama, menghargai kontribusi tim, saling menghormati.">
+                                    Kolaborasi
+                                </button>
+                                <button type="button" onclick="toggleProfilLulusan('Kemandirian', this)" class="profil-lulusan-badge px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-white text-slate-600 transition-all duration-150 hover:bg-slate-100" title="Kemandirian: Bertanggung jawab atas proses/hasil belajar, mengambil inisiatif, gigih berusaha, mengatasi hambatan tanpa ketergantungan.">
+                                    Kemandirian
+                                </button>
+                                <button type="button" onclick="toggleProfilLulusan('Kesehatan', this)" class="profil-lulusan-badge px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-white text-slate-600 transition-all duration-150 hover:bg-slate-100" title="Kesehatan: Sehat jasmani/mental, bugar, kebiasaan hidup sehat, menjaga keseimbangan mental-fisik demi well-being lahir batin.">
+                                    Kesehatan
+                                </button>
+                                <button type="button" onclick="toggleProfilLulusan('Komunikasi', this)" class="profil-lulusan-badge px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-white text-slate-600 transition-all duration-150 hover:bg-slate-100" title="Komunikasi: Menyampaikan gagasan/ide dengan jelas, interaksi efektif, berbagi sudut pandang beragam, aktif dalam interaksi dua arah.">
+                                    Komunikasi
+                                </button>
+                            </div>
+                            <!-- Input tersembunyi untuk menyimpan nilai yang di-generate -->
+                            <input type="hidden" id="dimensiProfil" value="">
+                        </div>
+                    </div>
+
+                    <div class="border-b border-slate-100 pb-3 pt-4">
+                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-1.5 h-4 bg-indigo-500 rounded-full"></span>
+                            Desain Pembelajaran
+                        </h3>
+                        <p class="text-xs text-slate-500">Konstruksi target pencapaian dan strategi guru.</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tujuan Pembelajaran (TP)</label>
+                            <textarea id="tujuanPembelajaran" rows="2" placeholder="Tuliskan target besar yang ingin dicapai siswa..." class="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Indikator Tujuan Pembelajaran (ITP)</label>
+                                <textarea id="indikatorTujuan" rows="3" placeholder="1. Mengidentifikasi...\n2. Menjelaskan...\n3. Membandingkan..." class="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Kriteria Ketercapaian (KKTP)</label>
+                                <textarea id="kriteriaKetercapaian" rows="3" placeholder="1. Mampu menunjukkan...\n2. Mampu menganalisis...\n3. Menemukan kesimpulan..." class="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Praktik Pedagogis</label>
+                                <input type="text" id="praktikPedagogis" placeholder="Model: PBL, Metode: Diskusi & Eksperimen" class="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Kemitraan Pembelajaran</label>
+                                <input type="text" id="kemitraan" placeholder="Kerja sama dengan orang tua, komunitas praktisi" class="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Lingkungan Pembelajaran</label>
+                                <input type="text" id="lingkungan" placeholder="Ruang kelas inklusif, area kolaboratif, taman sekolah" class="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Pemanfaatan Digital</label>
+                                <input type="text" id="pemanfaatanDigital" placeholder="Aplikasi e-learning, proyektor interaktif, video YouTube" class="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Lanjut -->
+                    <div class="flex justify-end pt-4">
+                        <button type="button" onclick="switchTab('tab-kegiatan')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-5 rounded-lg text-sm transition-colors duration-150 flex items-center gap-1">
+                            Lanjut ke Pengalaman Belajar
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TAB 2: PENGALAMAN BELAJAR (PERTEMUAN 1-4) -->
+                <div id="tab-kegiatan" class="tab-content space-y-6">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-1.5 h-4 bg-indigo-500 rounded-full"></span>
+                            Skenario & Pengalaman Belajar (4 Pertemuan)
+                        </h3>
+                        <p class="text-xs text-slate-500">Rincian arah aktivitas pembelajaran di setiap tahap pertemuan.</p>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-4 text-xs space-y-1">
+                        <strong class="font-semibold flex items-center gap-1.5 text-amber-900">
+                            <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Panduan Prinsip Pembelajaran:
+                        </strong>
+                        <p>Setiap pertemuan secara otomatis dirancang dengan prinsip: <strong>Berkesadaran (Mindful), Bermakna (Meaningful)</strong>, dan kegiatan inti menggunakan siklus <strong>Memahami, Mengaplikasikan, Merefleksikan</strong> yang <strong>Menggembirakan (Joyful)</strong>.</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- Pertemuan 1 -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/65 space-y-3">
+                            <h4 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <span class="flex items-center justify-center w-5 h-5 bg-indigo-100 text-indigo-700 text-xs rounded-full">1</span>
+                                Fokus Pertemuan Ke-1
+                            </h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Topik Spesifik Pertemuan 1</label>
+                                    <input type="text" id="topikP1" placeholder="Misal: Pengenalan konsep dasar/konkret" class="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Media / Aktivitas Inti Unik</label>
+                                    <input type="text" id="mediaP1" placeholder="Misal: Memotong kertas atau manipulasi gambar" class="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pertemuan 2 -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/65 space-y-3">
+                            <h4 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <span class="flex items-center justify-center w-5 h-5 bg-indigo-100 text-indigo-700 text-xs rounded-full">2</span>
+                                Fokus Pertemuan Ke-2
+                            </h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Topik Spesifik Pertemuan 2</label>
+                                    <input type="text" id="topikP2" placeholder="Misal: Penemuan pola dan perumusan" class="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Media / Aktivitas Inti Unik</label>
+                                    <input type="text" id="mediaP2" placeholder="Misal: Lembar kerja eksperimen kelompok" class="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pertemuan 3 -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/65 space-y-3">
+                            <h4 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <span class="flex items-center justify-center w-5 h-5 bg-indigo-100 text-indigo-700 text-xs rounded-full">3</span>
+                                Fokus Pertemuan Ke-3
+                            </h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Topik Spesifik Pertemuan 3</label>
+                                    <input type="text" id="topikP3" placeholder="Misal: Penerapan masalah dunia nyata" class="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Media / Aktivitas Inti Unik</label>
+                                    <input type="text" id="mediaP3" placeholder="Misal: Studi kasus sederhana di lingkungan sekolah" class="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pertemuan 4 -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/65 space-y-3">
+                            <h4 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <span class="flex items-center justify-center w-5 h-5 bg-indigo-100 text-indigo-700 text-xs rounded-full">4</span>
+                                Fokus Pertemuan Ke-4
+                            </h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Topik Spesifik Pertemuan 4</label>
+                                    <input type="text" id="topikP4" placeholder="Misal: Proyek akhir, presentasi, evaluasi" class="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Media / Aktivitas Inti Unik</label>
+                                    <input type="text" id="mediaP4" placeholder="Misal: Galeri berjalan (Gallery Walk) atau kuis interaktif" class="w-full px-3 py-1.5 text-xs rounded-md border border-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Navigasi -->
+                    <div class="flex justify-between pt-4">
+                        <button type="button" onclick="switchTab('tab-identitas')" class="border border-slate-300 text-slate-700 font-semibold py-2 px-5 rounded-lg text-sm hover:bg-slate-50 transition-colors duration-150 flex items-center gap-1">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                            Kembali
+                        </button>
+                        <button type="button" onclick="switchTab('tab-asesmen')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-5 rounded-lg text-sm transition-colors duration-150 flex items-center gap-1">
+                            Lanjut ke Asesmen
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TAB 3: ASESMEN & REFLEKSI -->
+                <div id="tab-asesmen" class="tab-content space-y-6">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-1.5 h-4 bg-indigo-500 rounded-full"></span>
+                            Asesmen Pembelajaran
+                        </h3>
+                        <p class="text-xs text-slate-500">Sesuaikan teknik penilaian, instrumen, kriteria KKTP, dan rubrik.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="p-3 bg-indigo-50/50 border border-indigo-100 rounded-lg space-y-2">
+                            <h5 class="text-xs font-bold text-indigo-900">Awal (Diagnostik)</h5>
+                            <input type="text" id="diagnostikTeknik" placeholder="Teknik: Tanya Jawab" class="w-full px-2.5 py-1.5 text-xs rounded border border-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                            <input type="text" id="diagnostikInstrumen" placeholder="Bentuk: Lembar Pertanyaan" class="w-full px-2.5 py-1.5 text-xs rounded border border-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                        </div>
+                        <div class="p-3 bg-violet-50/50 border border-violet-100 rounded-lg space-y-2">
+                            <h5 class="text-xs font-bold text-violet-900">Proses (Formatif)</h5>
+                            <input type="text" id="formatifTeknik" placeholder="Teknik: Observasi Kinerja" class="w-full px-2.5 py-1.5 text-xs rounded border border-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                            <input type="text" id="formatifInstrumen" placeholder="Bentuk: Rubrik & Lembar Observasi" class="w-full px-2.5 py-1.5 text-xs rounded border border-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                        </div>
+                        <div class="p-3 bg-sky-50/50 border border-sky-100 rounded-lg space-y-2">
+                            <h5 class="text-xs font-bold text-sky-900">Akhir (Sumatif)</h5>
+                            <input type="text" id="sumatifTeknik" placeholder="Teknik: Tes Tertulis" class="w-full px-2.5 py-1.5 text-xs rounded border border-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                            <input type="text" id="sumatifInstrumen" placeholder="Bentuk: Pilihan Ganda / Esai" class="w-full px-2.5 py-1.5 text-xs rounded border border-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                        </div>
+                    </div>
+
+                    <div class="border-b border-slate-100 pb-3 pt-4">
+                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-1.5 h-4 bg-indigo-500 rounded-full"></span>
+                            Refleksi, Administrasi, & Sumber
+                        </h3>
+                        <p class="text-xs text-slate-500">Lengkapi data kepala sekolah, guru, serta referensi belajar.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Kepala Sekolah & Nama Sekolah</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="text" id="namaKepsek" placeholder="Nama Kepala Sekolah" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <input type="text" id="nipKepsek" placeholder="NIP Kepala Sekolah" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">NIP Guru & Tanggal Pembuatan</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="text" id="nipGuru" placeholder="NIP Guru Pengampu" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <input type="text" id="tanggalPembuatan" placeholder="Makassar, 5 Januari 2026" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Sumber Belajar (Gunakan koma sebagai pemisah)</label>
+                            <input type="text" id="sumberBelajar" placeholder="Buku Siswa Matematika Kelas IV, Platform Merdeka Mengajar, Alat peraga pecahan" class="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                    </div>
+
+                    <div class="border-b border-slate-100 pb-2 pt-4">
+                        <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Kustomisasi Gaya Tampilan RPP HTML</h3>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3">
+                        <label class="relative flex flex-col p-3 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50/50 select-none">
+                            <input type="radio" name="htmlStyle" value="teal" checked class="absolute top-3 right-3 text-indigo-600 focus:ring-indigo-500">
+                            <span class="text-xs font-bold text-teal-700">Teal Nature</span>
+                            <span class="text-[10px] text-slate-400 mt-1">Earthy, cocok untuk SD & IPAS</span>
+                        </label>
+                        <label class="relative flex flex-col p-3 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50/50 select-none">
+                            <input type="radio" name="htmlStyle" value="indigo" class="absolute top-3 right-3 text-indigo-600 focus:ring-indigo-500">
+                            <span class="text-xs font-bold text-indigo-700">Indigo Modern</span>
+                            <span class="text-[10px] text-slate-400 mt-1">Sleek, ideal untuk SMP-SMA</span>
+                        </label>
+                        <label class="relative flex flex-col p-3 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50/50 select-none">
+                            <input type="radio" name="htmlStyle" value="slate" class="absolute top-3 right-3 text-indigo-600 focus:ring-indigo-500">
+                            <span class="text-xs font-bold text-slate-700">Slate Minimalis</span>
+                            <span class="text-[10px] text-slate-400 mt-1">Bersih, monokrom profesional</span>
+                        </label>
+                    </div>
+
+                    <!-- Tombol Navigasi & Aksi -->
+                    <div class="flex justify-between pt-4 border-t border-slate-100">
+                        <button type="button" onclick="switchTab('tab-kegiatan')" class="border border-slate-300 text-slate-700 font-semibold py-2 px-5 rounded-lg text-sm hover:bg-slate-50 transition-colors duration-150 flex items-center gap-1">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                            Kembali
+                        </button>
+                        <button type="button" onclick="generatePrompt()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-lg text-sm transition-colors duration-150 shadow-md shadow-indigo-100 flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            Rakit Prompt!
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- PANEL KANAN: OUTPUT PROMPT -->
+        <div class="w-full lg:w-2/5 flex flex-col bg-slate-900 text-slate-100 rounded-2xl border border-slate-800 shadow-xl overflow-hidden min-h-[500px]">
+            <div class="px-5 py-4 border-b border-slate-800 bg-slate-950 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Engineered Prompt Output</span>
+                </div>
+                <!-- Tombol Salin -->
+                <button onclick="copyPromptToClipboard()" id="copyBtn" class="flex items-center gap-1.5 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white py-1.5 px-3.5 rounded-lg transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-900 focus:ring-indigo-500">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                    Salin Prompt
+                </button>
+            </div>
+
+            <!-- Notifikasi Berhasil Salin -->
+            <div id="copyToast" class="hidden mx-4 my-2 p-2 bg-emerald-950/80 border border-emerald-500/30 text-emerald-300 text-xs text-center rounded-lg animate-fadeIn">
+                Prompt berhasil disalin! Silakan tempelkan (paste) ke ChatGPT, Gemini, atau AI lainnya.
+            </div>
+
+            <div class="p-5 flex-grow flex flex-col">
+                <textarea id="promptOutput" readonly class="w-full flex-grow bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs font-mono text-slate-300 focus:outline-none focus:ring-1 focus:ring-slate-700 resize-none leading-relaxed" placeholder="Data formulir akan secara otomatis dirakit menjadi prompt AI yang luar biasa di sini setelah Anda mengisi data atau menekan tombol 'Rakit Prompt!'"></textarea>
+                
+                <div class="mt-4 p-4 bg-slate-950 border border-slate-800 rounded-xl space-y-2">
+                    <h4 class="text-xs font-bold text-indigo-400 flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                        Langkah Selanjutnya:
+                    </h4>
+                    <ol class="text-[11px] text-slate-400 space-y-1.5 list-decimal list-inside leading-relaxed">
+                        <li>Lengkapi data modul di sebelah kiri atau pilih salah satu preset di atas.</li>
+                        <li>Klik tombol <span class="text-slate-200 font-semibold">"Rakit Prompt!"</span>.</li>
+                        <li>Klik <span class="text-indigo-400 font-semibold">"Salin Prompt"</span> untuk menyalin teks instruksi ke clipboard.</li>
+                        <li>Buka chatbot AI kesayangan Anda (seperti Gemini, ChatGPT, Claude, DeepSeek).</li>
+                        <li>Tempelkan (Paste) prompt tersebut, dan biarkan AI menyusun RPP utuh berformat **full HTML** premium siap cetak!</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <p class="text-xs text-slate-500">
+                &copy; 2026 RPP Merdeka Prompt Builder. Didesain secara profesional untuk guru masa depan Indonesia.
+            </p>
+            <div class="flex space-x-6 text-xs text-slate-500">
+                <span class="flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Standard Kemendikbudristek RI
+                </span>
+                <span>Format Output: HTML CSS Tersemat (Print-ready)</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- LOGIKA JS -->
+    <script>
+        // Pilihan materi yang menyesuaikan secara dinamis dengan mata pelajaran yang dipilih
+        const materiPilihan = {
+            "Matematika": [
+                "Pecahan Senilai", 
+                "Operasi Hitung Penjumlahan & Pengurangan Pecahan", 
+                "Bangun Datar dan Kelilingnya", 
+                "Pengukuran Luas & Volume", 
+                "Sajian Data & Diagram Batang",
+                "Pola Gambar dan Pola Bilangan"
+            ],
+            "Ilmu Pengetahuan Alam dan Sosial (IPAS)": [
+                "Gaya dan Pengaruhnya Terhadap Benda", 
+                "Siklus Air & Pelestarian Lingkungan", 
+                "Sistem Pencernaan pada Manusia", 
+                "Sifat-Sifat Cahaya & Bunyi", 
+                "Kekayaan Hayati & Ekosistem Lokal",
+                "Sejarah Kerajaan Hindu-Buddha di Indonesia"
+            ],
+            "Bahasa Indonesia": [
+                "Menulis & Mempraktikkan Teks Prosedur", 
+                "Menganalisis Unsur Intrinsik Cerita Pendek", 
+                "Menyusun Puisi Nusantara Bertema Keindahan Alam", 
+                "Memahami Kalimat Transitif & Intransitif", 
+                "Teknik Wawancara Sederhana Tokoh Masyarakat"
+            ],
+            "Bahasa Inggris": [
+                "Descriptive Text (Ecotourism Destinations)", 
+                "Asking and Giving Opinion", 
+                "Procedures of Making Local Delicacies", 
+                "Simple Present Tense & Daily Routine", 
+                "Narrative Stories (Indonesian Folktales)"
+            ],
+            "Pendidikan Pancasila": [
+                "Penerapan Nilai-Nilai Pancasila dalam Kehidupan Sehari-hari", 
+                "Hak dan Kewajiban sebagai Warga Negara & Siswa", 
+                "Keragaman Suku dan Budaya dalam Bingkai NKRI", 
+                "Gotong Royong di Lingkungan Rumah & Sekolah"
+            ],
+            "Pendidikan Agama Islam": [
+                "Mari Berperilaku Terpuji (Sifat Jujur & Amanah)", 
+                "Kisah Keteladanan Nabi Muhammad SAW", 
+                "Belajar Menulis dan Membaca Surah Pendek (Al-Ma'un)", 
+                "Ketentuan Salat Fardu & Tata Cara Wudu"
+            ],
+            "Seni Budaya": [
+                "Membuat Seni Kriya dari Bahan Alami Sekitar", 
+                "Seni Rupa: Menggambar Perspektif Satu Titik Hilang", 
+                "Musik Nusantara: Menyanyikan Lagu Daerah", 
+                "Seni Tari: Ragam Gerak Dasar Tari Tradisional"
+            ],
+            "Informatika": [
+                "Dasar Berpikir Komputasional (Algoritma Sederhana)", 
+                "Pengenalan Antarmuka & Fungsi Dasar Komputer", 
+                "Mengolah Data Sederhana Menggunakan Spreadsheet", 
+                "Etika dan Keamanan Berinternet Sehat"
+            ],
+            "PJOK": [
+                "Variasi Gerak Dasar Lokomotor dalam Permainan Kasti", 
+                "Kebugaran Jasmani: Latihan Kelincahan & Kekuatan", 
+                "Teknik Dasar Senam Lantai Sederhana", 
+                "Pola Hidup Sehat & Pencegahan Cetak Cedera Ringan"
+            ]
+        };
+
+        // Data Preset Utama (Disesuaikan dengan Dimensi Profil Lulusan baru)
+        const presets = {
+            math: {
+                mapelSelect: "Matematika",
+                namaGuru: "Ibu Larasati, S.Pd.",
+                faseKelas: "Fase B / Kelas IV",
+                semester: "I (Ganjil)",
+                tahunAjaran: "2026/2027",
+                materiSelect: "Pecahan Senilai",
+                alokasiWaktu: "4 Pertemuan (8 JP)",
+                profilLulusanAktif: ["Penalaran Kritis", "Kemandirian", "Kolaborasi"],
+                tujuanPembelajaran: "Siswa mampu memahami, menganalisis, dan menyajikan pecahan senilai dengan menggunakan gambar konkret maupun representasi simbolis secara tepat.",
+                indikatorTujuan: "1. Mengidentifikasi pecahan senilai menggunakan alat peraga konkret (misal kertas lipat).\n2. Menjelaskan hubungan pembilang dan penyebut pada pecahan senilai.\n3. Menyelesaikan soal cerita kontekstual bertema pecahan senilai dalam kehidupan sehari-hari.",
+                kriteriaKetercapaian: "1. Menjelaskan arti pecahan senilai secara lisan dan gambar.\n2. Menemukan minimal 3 pecahan senilai dari suatu pecahan dasar menggunakan rumus perkalian/pembagian bilangan yang sama.\n3. Membuktikan kesetaraan pecahan melalui media interaktif.",
+                praktikPedagogis: "Model: Problem Based Learning (PBL). Metode: Demonstrasi interaktif, diskusi kelompok terbimbing, kolaborasi teman sejawat.",
+                kemitraan: "Orang tua membantu memantau pekerjaan rumah bermuatan konteks domestik (misal membagi kue/buah di rumah).",
+                lingkungan: "Ruang kelas yang nyaman, formasi bangku melingkar 4-5 siswa untuk kolaborasi aktif, lingkungan bebas perundungan.",
+                pemanfaatanDigital: "Proyektor kelas untuk video pembelajaran YouTube, Geogebra pecahan interaktif, platform kuis kelas (Quizizz).",
+                topikP1: "Pengenalan Pecahan dengan Media Kertas Lipat",
+                mediaP1: "Setiap siswa membawa kertas origami warna-warni untuk dilipat dan dipotong guna membandingkan nilai luas pecahan.",
+                topikP2: "Menemukan Pola Rumus Pecahan Senilai",
+                mediaP2: "Lembar Kerja Siswa (LKS) Penemuan Pola untuk mengalikan/membagi pembilang dan penyebut dengan angka yang sama.",
+                topikP3: "Aplikasi Pecahan Senilai pada Cerita Kehidupan",
+                mediaP3: "Skenario role-play sederhana pembagian pizza imajiner atau kue martabak dalam kelompok belanja.",
+                topikP4: "Galeri Karya & Evaluasi Akhir",
+                mediaP4: "Metode Gallery Walk: Siswa memajang poster pecahan senilai buatan kelompok di dinding kelas, lalu kelompok lain memberi penilaian.",
+                diagnostikTeknik: "Tanya Jawab Lisan & Gambar",
+                diagnostikInstrumen: "Dua gambar lingkaran yang diarsir berbeda tapi nilainya sama",
+                formatifTeknik: "Observasi Diskusi & Kinerja Lipat",
+                formatifInstrumen: "Rubrik Lembar Observasi Kinerja Kelompok",
+                sumatifTeknik: "Tes Tertulis Akhir Topik",
+                sumatifInstrumen: "10 Soal Pilihan Ganda & 2 Soal Cerita Esai",
+                namaKepsek: "Drs. Hermawan, M.Pd.",
+                nipKepsek: "19720814 199803 1 002",
+                nipGuru: "19881122 201504 2 003",
+                tanggalPembuatan: "Makassar, 5 Januari 2026",
+                sumberBelajar: "Buku Siswa Matematika Kelas IV Kemendikbud, Peta Konsep Pecahan Interaktif, Platform Merdeka Mengajar (PMM), YouTube Channel Matematika Seru"
+            },
+            science: {
+                mapelSelect: "Ilmu Pengetahuan Alam dan Sosial (IPAS)",
+                namaGuru: "Bapak Rahmat Hidayat, S.Pd.",
+                faseKelas: "Fase C / Kelas V",
+                semester: "I (Ganjil)",
+                tahunAjaran: "2026/2027",
+                materiSelect: "Gaya dan Pengaruhnya Terhadap Benda",
+                alokasiWaktu: "4 Pertemuan (8 JP)",
+                profilLulusanAktif: ["Penalaran Kritis", "Kolaborasi", "Kreativitas"],
+                tujuanPembelajaran: "Siswa mampu menyelidiki jenis-jenis gaya (gaya gesek, magnet, gravitasi, otot) dan menganalisis pengaruhnya terhadap arah, bentuk, dan kecepatan benda dalam kehidupan sehari-hari.",
+                indikatorTujuan: "1. Membedakan berbagai jenis gaya yang terjadi di sekitar.\n2. Melakukan percobaan sederhana tentang faktor yang mempengaruhi gaya gesek.\n3. Menyusun laporan hasil penyelidikan ilmiah tentang gaya.",
+                kriteriaKetercapaian: "1. Mengidentifikasi minimal 4 jenis gaya dalam aktivitas sehari-hari.\n2. Menjelaskan pengaruh gaya gesek terhadap gerakan benda di permukaan kasar vs halus.\n3. Menyajikan karya rancangan yang memanfaatkan prinsip gaya.",
+                praktikPedagogis: "Model: Inquiry Learning Terbimbing. Metode: Eksperimen saintifik, ceramah interaktif, presentasi kelompok.",
+                kemitraan: "Mengundang orang tua berprofesi teknisi/mekanik untuk berbagi cerita penerapan gaya gesek/mekanik pada kendaraan.",
+                lingkungan: "Laboratorium mini kelas atau area luar kelas yang rata untuk percobaan menggelindingkan bola.",
+                pemanfaatanDigital: "Perekaman video gerak lambat menggunakan HP untuk menganalisis percepatan benda, modul ajar interaktif.",
+                topikP1: "Menjelajahi Ragam Gaya di Sekitar Kita",
+                mediaP1: "Aktivitas 'Stasiun Gaya' di kelas: Pojok Magnet, Pojok Gravitasi (menjatuhkan kertas), Pojok Gesek, dan Pojok Otot.",
+                topikP2: "Eksperimen Besar: Rahasia Gaya Gesek",
+                mediaP2: "Balok kayu, tali kasur, papan kayu, busa, dan plastik transparan untuk membandingkan koefisien gesek secara kualitatif.",
+                topikP3: "Gaya Gravitasi dan Hambatan Udara",
+                mediaP3: "Percobaan menjatuhkan dua lembar kertas (satu diremas bulat, satu lembaran datar) untuk memahami efek gravitasi.",
+                topikP4: "Merancang Mainan Bertenaga Gaya",
+                mediaP4: "Pembuatan mobil-mobilan dari botol bekas bertenaga karet gelang atau balon (pemanfaatan gaya pegas/gaya dorong udara).",
+                diagnostikTeknik: "Pertanyaan Pemantik & Curah Pendapat",
+                diagnostikInstrumen: "Mengapa buah mangga jatuh ke bawah bukan ke atas?",
+                formatifTeknik: "Penilaian Laporan Praktikum",
+                formatifInstrumen: "Rubrik Keterampilan Saintifik & Kerja Kelompok",
+                sumatifTeknik: "Tes Tertulis & Portofolio Karya",
+                sumatifInstrumen: "Pilihan ganda analisis pengaruh gaya & unjuk kerja prototipe mobil",
+                namaKepsek: "Drs. Hermawan, M.Pd.",
+                nipKepsek: "19720814 199803 1 002",
+                nipGuru: "19910505 201903 1 004",
+                tanggalPembuatan: "Makassar, 5 Januari 2026",
+                sumberBelajar: "Buku Siswa IPAS Kelas V SD/MI, Ensiklopedia Sains Anak Fisika Dasar, Simulator Gaya PhET Interactive Colorado"
+            },
+            indonesia: {
+                mapelSelect: "Bahasa Indonesia",
+                namaGuru: "Ibu Kartika Sari, S.S., M.Pd.",
+                faseKelas: "Fase D / Kelas VII",
+                semester: "I (Ganjil)",
+                tahunAjaran: "2026/2027",
+                materiSelect: "Menulis & Mempraktikkan Teks Prosedur",
+                alokasiWaktu: "4 Pertemuan (8 JP)",
+                profilLulusanAktif: ["Kreativitas", "Penalaran Kritis", "Kolaborasi", "Komunikasi"],
+                tujuanPembelajaran: "Siswa mampu menganalisis struktur dan aspek kebahasaan teks prosedur serta terampil memproduksi teks prosedur yang logis, komunikatif, dan menarik.",
+                indikatorTujuan: "1. Menentukan bagian-bagian struktur (tujuan, bahan, langkah, penutup) pada teks prosedur.\n2. Menggunakan kalimat imperatif dan konjungsi temporal secara tepat.\n3. Menulis dan mempresentasikan teks prosedur orisinal.",
+                kriteriaKetercapaian: "1. Mengidentifikasi ciri kebahasaan teks prosedur dengan ketepatan minimal 80%.\n2. Menyusun draf teks prosedur dengan urutan logis tanpa ada langkah yang melompati proses.\n3. Menyampaikan panduan secara lisan dengan artikulasi yang jelas.",
+                praktikPedagogis: "Model: Project Based Learning (PjBL). Metode: Diskusi kelompok, analisis contoh, pameran unjuk kerja langsung.",
+                kemitraan: "Melibatkan pelaku UMKM lokal atau kuliner lokal sebagai studi kasus penulisan prosedur operasional standar.",
+                lingkungan: "Ruang kelas yang didekorasi layaknya studio demonstrasi (ada meja presenter di depan).",
+                pemanfaatanDigital: "Pemanfaatan Canva untuk mendesain infografis prosedur agar estetik dan komunikatif sebelum dicetak.",
+                topikP1: "Bedah Struktur Teks Prosedur",
+                mediaP1: "Teks acak bertema 'Membuat Minuman Tradisional' yang harus diurutkan secara fisik oleh kelompok siswa.",
+                topikP2: "Bermain dengan Kalimat Perintah & Penghubung",
+                mediaP2: "Game kartu bahasa: Siswa mengubah kalimat deklaratif menjadi kalimat imperatif yang santun tapi tegas.",
+                topikP3: "Penyusunan Draf & Visualisasi Infografis",
+                mediaP3: "Siswa berkolaborasi menyusun langkah-langkah membuat kerajinan dari barang bekas dan menuangkannya ke Canva.",
+                topikP4: "Festival Prosedur Nusantara (Unjuk Kerja)",
+                mediaP4: "Masing-masing kelompok melakukan simulasi atau demonstrasi langsung ('live cooking' atau 'live crafting') di depan kelas.",
+                diagnostikTeknik: "Kuis Singkat Berpola Alur Kegiatan",
+                diagnostikInstrumen: "Mengurutkan gambar cara memakai helm secara acak",
+                formatifTeknik: "Penilaian Draf Teks Prosedur",
+                formatifInstrumen: "Lembar Ceklis Kelengkapan Struktur Kebahasaan",
+                sumatifTeknik: "Penilaian Unjuk Kerja & Hasil Karya",
+                sumatifInstrumen: "Rubrik Penilaian Presentasi Lisan & Estetika Infografis",
+                namaKepsek: "H. Ahmad Syukri, S.Pd., M.M.",
+                nipKepsek: "19691201 199512 1 001",
+                nipGuru: "19850909 201101 2 005",
+                tanggalPembuatan: "Makassar, 5 Januari 2026",
+                sumberBelajar: "Buku Paket Bahasa Indonesia Kelas VII Kemendikbud, Kumpulan Artikel Resep Nusantara, Kamus Besar Bahasa Indonesia (KBBI) Online"
+            },
+            english: {
+                mapelSelect: "Bahasa Inggris",
+                namaGuru: "Mr. Adrian Wijaya, M.Hum.",
+                faseKelas: "Fase E / Kelas X",
+                semester: "I (Ganjil)",
+                tahunAjaran: "2026/2027",
+                materiSelect: "Descriptive Text (Ecotourism Destinations)",
+                alokasiWaktu: "4 Pertemuan (8 JP)",
+                profilLulusanAktif: ["Kreativitas", "Kewargaan", "Penalaran Kritis", "Komunikasi"],
+                tujuanPembelajaran: "Students are able to analyze the social function, text structure, and lexicogrammatical features of descriptive texts about local ecotourism destinations and write a well-structured descriptive text.",
+                indikatorTujuan: "1. Identify the generic structures (Identification and Description) of a descriptive text.\n2. Utilize descriptive adjectives and simple present tense accurately in sentences.\n3. Produce a creative digital travel brochure describing a national park or tourism spot.",
+                kriteriaKetercapaian: "1. Comprehend descriptive reading texts and answer comprehension questions with 75% accuracy.\n2. Write a 150-word descriptive essay with proper mechanics (punctuation, grammar, and spelling).\n3. Speak confidently during the brochure showcase.",
+                praktikPedagogis: "Model: Genre-Based Approach (GBA). Methods: Reading circle, peer-review writing, gallery presentation.",
+                kemitraan: "Collaboration with local tourism boards or travel vloggers to get authentic materials and guides.",
+                lingkungan: "Interactive classroom set up as a travel agency office, displaying world maps and tourist photos.",
+                pemanfaatanDigital: "Mentimeter for vocabulary warm-up, Padlet for peer feedback, and Google Slides for collective presentations.",
+                topikP1: "Reading and Building Vocabulary (Deconstruction)",
+                mediaP1: "Reading authentic descriptive texts about 'Tanjung Puting National Park' with a visual scavenger hunt challenge.",
+                topikP2: "Grammar in Action: Adjectives & Present Tense",
+                mediaP2: "Creating adjective chains on whiteboard and describing landscape cards using sensory verbs (sight, sound, smell).",
+                topikP3: "Drafting the Descriptive Masterpiece",
+                mediaP3: "Guided writing worksheet with writing frames (guided questions to help write identification and description paragraphs).",
+                topikP4: "The Ecotourism Travel Fair (Showcase)",
+                mediaP4: "Students host a mini 'Travel Fair' inside the classroom, promoting their chosen destinations using self-made brochures.",
+                diagnostikTeknik: "Visual Association & Direct Questions",
+                diagnostikInstrumen: "Describing a tourist spot image in 3 simple words",
+                formatifTeknik: "Peer Assessment of the Draft",
+                formatifInstrumen: "Peer-editing rubric focusing on structure & adjective usage",
+                sumatifTeknik: "Writing Portfolio & Oral Presentation",
+                sumatifInstrumen: "Analytical rubric for written descriptive text & fluency rubrics for presentation",
+                namaKepsek: "Dr. Elizabeth Sitorus, M.Ed.",
+                nipKepsek: "19741021 200003 2 001",
+                nipGuru: "19940212 202204 1 008",
+                tanggalPembuatan: "Makassar, 5 Januari 2026",
+                sumberBelajar: "Pathway to English for Senior High School Grade X, National Geographic Ecotourism articles, Lonely Planet Travel Guide"
+            }
+        };
+
+        // Ganti Tab Konten
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.getElementById(tabId).classList.add('active');
+
+            const tabs = ['tab-identitas', 'tab-kegiatan', 'tab-asesmen'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`btn-${t}`);
+                if (t === tabId) {
+                    btn.className = "flex-1 py-2 px-3 text-xs md:text-sm font-semibold rounded-lg text-indigo-600 bg-white shadow-sm border border-slate-200/50 transition-all duration-150";
+                } else {
+                    btn.className = "flex-1 py-2 px-3 text-xs md:text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white/50 transition-all duration-150";
+                }
+            });
+        }
+
+        // Penanganan Perubahan Dropdown Mata Pelajaran
+        function handleMapelChange() {
+            const select = document.getElementById('mapelSelect');
+            const manualInput = document.getElementById('mapelManual');
+            const selectedVal = select.value;
+
+            if (selectedVal === 'LAINNYA') {
+                manualInput.classList.remove('hidden');
+                manualInput.focus();
+            } else {
+                manualInput.classList.add('hidden');
+            }
+
+            // Update pilihan materi
+            updateMateriOptions(selectedVal);
+        }
+
+        // Penanganan Perubahan Dropdown Materi Pokok
+        function handleMateriChange() {
+            const select = document.getElementById('materiSelect');
+            const manualInput = document.getElementById('materiManual');
+            if (select.value === 'LAINNYA') {
+                manualInput.classList.remove('hidden');
+                manualInput.focus();
+            } else {
+                manualInput.classList.add('hidden');
+            }
+        }
+
+        // Pembaruan Opsi Materi Pokok Sesuai Mata Pelajaran
+        function updateMateriOptions(mapel, defaultMateriToSelect = "") {
+            const materiSelect = document.getElementById('materiSelect');
+            materiSelect.innerHTML = "";
+
+            const daftarMateri = materiPilihan[mapel] || [];
+            
+            daftarMateri.forEach(materi => {
+                const opt = document.createElement('option');
+                opt.value = materi;
+                opt.textContent = materi;
+                if (materi === defaultMateriToSelect) {
+                    opt.selected = true;
+                }
+                materiSelect.appendChild(opt);
+            });
+
+            // Tambahkan opsi tulis manual
+            const optManual = document.createElement('option');
+            optManual.value = "LAINNYA";
+            optManual.textContent = "-- Tulis Manual / Lainnya --";
+            materiSelect.appendChild(optManual);
+
+            if (defaultMateriToSelect && !daftarMateri.includes(defaultMateriToSelect)) {
+                optManual.selected = true;
+                const manualInput = document.getElementById('materiManual');
+                manualInput.value = defaultMateriToSelect;
+                manualInput.classList.remove('hidden');
+            } else {
+                document.getElementById('materiManual').classList.add('hidden');
+            }
+        }
+
+        // Logika Menambahkan Gelar Akademik Guru secara Cepat
+        function appendGelar(gelar) {
+            const namaInput = document.getElementById('namaGuru');
+            let currentVal = namaInput.value.trim();
+            if (currentVal && !currentVal.includes(gelar)) {
+                namaInput.value = currentVal + gelar;
+            }
+        }
+
+        function clearGuruField() {
+            document.getElementById('namaGuru').value = "";
+        }
+
+        // Seleksi Multi Interaktif untuk Dimensi Profil Lulusan
+        let selectedProfilLulusanList = [];
+
+        function toggleProfilLulusan(dimensi, element) {
+            const index = selectedProfilLulusanList.indexOf(dimensi);
+            if (index > -1) {
+                // Hapus jika sudah terpilih
+                selectedProfilLulusanList.splice(index, 1);
+                element.className = "profil-lulusan-badge px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-white text-slate-600 transition-all duration-150 hover:bg-slate-100";
+            } else {
+                // Tambahkan jika belum terpilih
+                selectedProfilLulusanList.push(dimensi);
+                element.className = "profil-lulusan-badge px-3 py-1.5 text-xs font-semibold rounded-full border border-indigo-200 bg-indigo-50 text-indigo-700 shadow-sm transition-all duration-150 hover:bg-indigo-100/85";
+            }
+            
+            // Simpan hasil gabungan koma ke hidden input
+            document.getElementById('dimensiProfil').value = selectedProfilLulusanList.join(', ');
+        }
+
+        // Reset semua badge Profil Lulusan ke posisi tidak terpilih
+        function resetProfilLulusanBadges() {
+            selectedProfilLulusanList = [];
+            document.getElementById('dimensiProfil').value = "";
+            document.querySelectorAll('.profil-lulusan-badge').forEach(badge => {
+                badge.className = "profil-lulusan-badge px-3 py-1.5 text-xs font-medium rounded-full border border-slate-200 bg-white text-slate-600 transition-all duration-150 hover:bg-slate-100";
+            });
+        }
+
+        // Muat Data Preset
+        function loadPreset() {
+            const selector = document.getElementById('presetSelector');
+            const key = selector.value;
+            if (!key || !presets[key]) return;
+
+            const data = presets[key];
+
+            // Reset Pilihan Profil Lulusan
+            resetProfilLulusanBadges();
+
+            // Set Mata Pelajaran & Pemicu Update Opsi Materi
+            if (data.mapelSelect) {
+                document.getElementById('mapelSelect').value = data.mapelSelect;
+                document.getElementById('mapelManual').classList.add('hidden');
+                updateMateriOptions(data.mapelSelect, data.materiSelect);
+            }
+
+            // Set variabel lainnya
+            for (let id in data) {
+                if (id === 'mapelSelect' || id === 'materiSelect' || id === 'profilLulusanAktif') continue;
+                const element = document.getElementById(id);
+                if (element) {
+                    element.value = data[id];
+                }
+            }
+
+            // Aktifkan Badge Profil Lulusan dari Preset
+            if (data.profilLulusanAktif) {
+                const badges = document.querySelectorAll('.profil-lulusan-badge');
+                badges.forEach(badge => {
+                    const btnText = badge.textContent.trim();
+                    data.profilLulusanAktif.forEach(prof => {
+                        // Memetakan nama singkat di UI dengan nama lengkap pada preset
+                        if (prof.includes(btnText) || btnText.includes(prof)) {
+                            badge.click(); // Simulasikan klik untuk aktivasi
+                        }
+                    });
+                });
+            }
+            
+            // Secara otomatis buat rancangan prompt agar pengguna bisa langsung melihat hasilnya
+            generatePrompt();
+        }
+
+        // Hasilkan Rekayasa Prompt (Engineered Prompt)
+        function generatePrompt() {
+            // Ambil nilai formulir atau gunakan nilai default bawaan
+            const getValue = (id, fallback) => {
+                const val = document.getElementById(id).value.trim();
+                return val ? val : fallback;
+            };
+
+            // Urus logic Mapel
+            let mapel = document.getElementById('mapelSelect').value;
+            if (mapel === 'LAINNYA') {
+                mapel = getValue('mapelManual', '[MATA PELAJARAN MANUAL]');
+            }
+
+            // Urus logic Materi
+            let materi = document.getElementById('materiSelect').value;
+            if (materi === 'LAINNYA') {
+                materi = getValue('materiManual', '[MATERI POKOK MANUAL]');
+            }
+
+            const namaGuru = getValue('namaGuru', '[NAMA GURU]');
+            const faseKelas = document.getElementById('faseKelas').value;
+            const semester = document.getElementById('semester').value;
+            const tahunAjaran = document.getElementById('tahunAjaran').value;
+            const alokasiWaktu = document.getElementById('alokasiWaktu').value;
+            const dimensiProfil = getValue('dimensiProfil', '[KLIK PILIHAN DIMENSI PROFIL DI TAB 1]');
+            
+            const tujuanPembelajaran = getValue('tujuanPembelajaran', 'Siswa mampu memahami esensi materi melalui serangkaian eksplorasi aktif.');
+            const indikatorTujuan = getValue('indikatorTujuan', '1. Mengidentifikasi topik.\n2. Menjelaskan secara lisan.\n3. Mempraktikkan hasil.');
+            const kriteriaKetercapaian = getValue('kriteriaKetercapaian', '1. Menunjukkan ketuntasan tugas.\n2. Memahami konsep utama dengan baik.');
+            
+            const praktikPedagogis = getValue('praktikPedagogis', 'Model: Problem Based Learning, Metode: Diskusi');
+            const kemitraan = getValue('kemitraan', 'Komunikasi aktif dengan orang tua tentang progres anak.');
+            const lingkungan = getValue('lingkungan', 'Ruang kelas kolaboratif, aman, dan inklusif.');
+            const pemanfaatanDigital = getValue('pemanfaatanDigital', 'Penggunaan media presentasi, kuis interaktif.');
+
+            // Pertemuan 1-4
+            const topikP1 = getValue('topikP1', 'Eksplorasi Awal & Koneksi Masalah');
+            const mediaP1 = getValue('mediaP1', 'Alat peraga fisik, LKPD Terbimbing');
+            const topikP2 = getValue('topikP2', 'Analisis Mendalam & Eksperimentasi');
+            const mediaP2 = getValue('mediaP2', 'Kerja Kelompok, Diskusi Terbimbing');
+            const topikP3 = getValue('topikP3', 'Realisasi Konsep & Pemecahan Masalah');
+            const mediaP3 = getValue('mediaP3', 'Simulasi, Kasus Kontekstual');
+            const topikP4 = getValue('topikP4', 'Evaluasi Akhir & Refleksi Bersama');
+            const mediaP4 = getValue('mediaP4', 'Pameran Karya, Presentasi, Refleksi');
+
+            // Asesmen
+            const diagnostikTeknik = getValue('diagnostikTeknik', 'Tanya Jawab / Angket Mandiri');
+            const diagnostikInstrumen = getValue('diagnostikInstrumen', 'Pertanyaan Pemantik Lisan');
+            const formatifTeknik = getValue('formatifTeknik', 'Observasi Sikap & Kinerja');
+            const formatifInstrumen = getValue('formatifInstrumen', 'Rubrik Sikala Penilaian');
+            const sumatifTeknik = getValue('sumatifTeknik', 'Tes Tertulis / Penilaian Produk');
+            const sumatifInstrumen = getValue('sumatifInstrumen', 'Lembar Soal / Kriteria Produk');
+
+            // Administratif & Sumber
+            const namaKepsek = getValue('namaKepsek', 'Kepala Sekolah SDN 1');
+            const nipKepsek = getValue('nipKepsek', '19XXXXXXXXXXXXX');
+            const nipGuru = getValue('nipGuru', '19XXXXXXXXXXXXX');
+            const tanggalPembuatan = getValue('tanggalPembuatan', 'Januari 2026');
+            const sumberBelajar = getValue('sumberBelajar', 'Buku Guru Kurikulum Merdeka, Media Digital Interaktif');
+
+            // Dapatkan skema warna palet yang dipilih
+            const styleRadio = document.querySelector('input[name="htmlStyle"]:checked');
+            const styleVal = styleRadio ? styleRadio.value : 'teal';
+
+            let primaryColorHex = '#0f766e'; // teal-700 (default)
+            let secondaryColorHex = '#f0fdfa'; // teal-50
+            
+            if (styleVal === 'indigo') {
+                primaryColorHex = '#4338ca'; // indigo-700
+                secondaryColorHex = '#e0e7ff'; // indigo-50
+            } else if (styleVal === 'slate') {
+                primaryColorHex = '#334155'; // slate-700
+                secondaryColorHex = '#f1f5f9'; // slate-100
+            }
+
+            // Gabungkan variabel menjadi prompt akhir yang sangat kuat sesuai pedoman Dimensi Profil Lulusan baru
+            const promptText = `Bertindaklah sebagai seorang Ahli Pengembang Kurikulum Merdeka Terkemuka di Indonesia dan desainer web profesional. Buatkan dokumen Perencanaan Pembelajaran (Modul Ajar) komprehensif berformat **Full HTML (single file, complete inline CSS, print-friendly, sangat rapi dan estetik)** berdasarkan detail pembelajaran di bawah ini.
+
+PENTING: Jangan berikan teks penjelasan, pengantar, atau kata penutup apa pun di luar kode HTML. Langsung berikan seluruh output Anda dalam bentuk blok kode HTML lengkap \`\`\`html ... \`\`\` yang siap disalin dan dijalankan.
+
+=== RINCIAN DETAIL PEMBELAJARAN ===
+1. INFORMASI UMUM:
+   - Mata Pelajaran: ${mapel}
+   - Nama Guru: ${namaGuru}
+   - Fase/Kelas: ${faseKelas}
+   - Semester: ${semester}
+   - Alokasi Waktu: ${alokasiWaktu}
+   - Pertemuan: 1 sampai 4 (Total 4 Pertemuan)
+   - Tahun Ajaran: ${tahunAjaran}
+   - Dimensi Profil Lulusan: ${dimensiProfil}
+   - Materi Pokok: ${materi}
+
+   *Catatan Tambahan untuk Referensi Pendidik terkait 8 Dimensi Profil Lulusan:*
+   1. Keimanan dan Ketakwaan terhadap Tuhan YME: Keyakinan teguh, menghayati spiritualitas, akhlak mulia, penuh kasih, dan tanggung jawab.
+   2. Kewargaan: Cinta tanah air, patuh aturan/norma, kontribusi sosial, keberlanjutan manusia & lingkungan.
+   3. Penalaran Kritis: Logis, analitis, reflektif dalam mengevaluasi informasi, argumen, dan penyelesaian masalah.
+   4. Kreativitas: Inovatif, fleksibel, orisinal dalam menciptakan solusi unik dan efektif.
+   5. Kolaborasi: Kerja sama efektif, gotong royong, menghargai kontribusi tim, toleransi perbedaan.
+   6. Kemandirian: Bertanggung jawab atas hasil belajar, berinisiatif tinggi, gigih tanpa bergantung orang lain.
+   7. Kesehatan: Sehat jasmani dan mental, bugar, menerapkan gaya hidup sehat (well-being).
+   8. Komunikasi: Penyampaian gagasan yang jelas, interaksi dua arah yang efektif, menghargai perspektif beragam.
+
+2. DESAIN PEMBELAJARAN:
+   - Tujuan Pembelajaran: ${tujuanPembelajaran}
+   - Indikator Tujuan Pembelajaran (ITP):
+     ${indikatorTujuan.split('\n').join('\n     ')}
+   - Kriteria Ketercapaian Tujuan Pembelajaran (KKTP):
+     ${kriteriaKetercapaian.split('\n').join('\n     ')}
+   - Praktik Pedagogis: ${praktikPedagogis}
+   - Kemitraan Pembelajaran: ${kemitraan}
+   - Lingkungan Pembelajaran: ${lingkungan}
+   - Pemanfaatan Digital: ${pemanfaatanDigital}
+
+3. SKENARIO PENGALAMAN BELAJAR PERTEMUAN:
+   * Pertemuan 1:
+     - Fokus Topik: ${topikP1}
+     - Media Utama / Aktivitas: ${mediaP1}
+   * Pertemuan 2:
+     - Fokus Topik: ${topikP2}
+     - Media Utama / Aktivitas: ${mediaP2}
+   * Pertemuan 3:
+     - Fokus Topik: ${topikP3}
+     - Media Utama / Aktivitas: ${mediaP3}
+   * Pertemuan 4:
+     - Fokus Topik: ${topikP4}
+     - Media Utama / Aktivitas: ${mediaP4}
+
+4. DETAIL ASESMEN PEMBELAJARAN:
+   - Diagnostik (Awal): Teknik [${diagnostikTeknik}], Instrumen & Bentuk [${diagnostikInstrumen}]
+   - Formatif (Proses): Teknik [${formatifTeknik}], Instrumen & Bentuk [${formatifInstrumen}]
+   - Sumatif (Akhir): Teknik [${sumatifTeknik}], Instrumen & Bentuk [${sumatifInstrumen}]
+
+5. REFLEKSI & ADMINISTRASI:
+   - Kepala Sekolah: ${namaKepsek} (NIP. ${nipKepsek})
+   - Guru: ${namaGuru} (NIP. ${nipGuru})
+   - Tanggal RPP: ${tanggalPembuatan}
+   - Sumber Belajar: ${sumberBelajar}
+
+=== STRUKTUR & PETUNJUK LAYOUT HTML YANG HARUS ANDA BUAT ===
+Dokumen HTML wajib dibuat seprofesional mungkin dengan spesifikasi:
+1. **Tipografi & Desain**: Gunakan font modern (misalnya 'Inter' atau 'Plus Jakarta Sans' dari Google Fonts). Layout harus bersih, menggunakan warna aksen primer (${primaryColorHex}) dan sekunder (${secondaryColorHex}). 
+2. **Responsif & Print-Friendly**: Sertakan styling CSS khusus di dalam tag \`<style>\` agar saat dicetak ke PDF (melalui fitur browser Ctrl+P), layoutnya tetap rapi, ukuran font menyesuaikan (tidak terlalu besar), menggunakan aturan \`page-break-inside: avoid;\` pada tabel/bagian penting sehingga tidak terpotong sembarangan di antara lembar halaman.
+3. **Template Struktur yang Wajib Digunakan**:
+   - **Header Utama**: Tuliskan Judul Utama Topik sesuai Materi dengan huruf kapital, elegan, tebal, dan di tengah halaman.
+   - **Bagian I. INFORMASI UMUM**: Sajikan dalam bentuk tabel dua kolom yang bersih tanpa border samping keras (gaya modern). Gunakan kolom "Dimensi Profil Lulusan" (sesuaikan dengan pilihan dimensi baru di atas).
+   - **Bagian DESAIN PEMBELAJARAN**: Gabungkan dengan visualisasi kotak-kotak modern yang dipisahkan rapi.
+   - **Bagian II. PENGALAMAN BELAJAR (Langkah-Langkah Pembelajaran)**:
+     - Jabarkan detail langkah-langkah pembelajaran untuk Pertemuan 1, Pertemuan 2, Pertemuan 3, dan Pertemuan 4.
+     - Setiap Pertemuan wajib dijabarkan menjadi 3 Kegiatan:
+       - **Kegiatan Awal**: Masukkan prinsip pembelajaran "Berkesadaran (Mindful)" dan "Bermakna (Meaningful)". Tulis 3 langkah taktis konkret (bukan sekadar placeholder).
+       - **Kegiatan Inti**: Masukkan prinsip pembelajaran "Berkesadaran", "Bermakna", dan "Menggembirakan (Joyful)". Jabarkan ke dalam 3 sub-siklus ilmiah:
+         - **MEMAHAMI** (Tulis 3 aktivitas eksplorasi teori/konsep)
+         - **MENGAPLIKASI** (Tulis 3 aktivitas penerapan/praktikum konkret menggunakan media)
+         - **MEREFLEKSI** (Tulis 3 aktivitas refleksi hasil aksi)
+       - **Kegiatan Penutup**: Masukkan prinsip pembelajaran "Berkesadaran" dan "Bermakna" dengan 3 langkah penutup (kesimpulan, apresiasi, doa).
+   - **Bagian III. ASESMEN PEMBELAJARAN**:
+     - Buat tabel komprehensif berisi kolom: Tahapan Asesmen (Awal, Proses, Akhir), Jenis Asesmen, Teknik Asesmen, Instrumen & Bentuk Asesmen, dan Pertemuan Ke-.
+     - Buat **Lembar Observasi Guru** (berisi tabel sampel minimal 5 baris nama murid dengan kriteria perkembangan: "Mulai Berkembang", "Berkembang", "Cakap"). Di bawah tabel beri bagian Catatan Guru (menggunakan area teks bertitik-titik).
+     - Buat **Rubrik Penilaian** dalam bentuk tabel yang terperinci yang menjelaskan apa definisi performa siswa di level "Mulai Berkembang", "Berkembang", dan "Cakap" berdasarkan materi ${materi}.
+     - Buat checklist **Kriteria Ketercapaian Tujuan Pembelajaran (KKTP)** yang elegan dengan indikator yang telah diinput.
+     - Buat tabel **Tindak Lanjut** (kolom "Belum mencapai KKTP" berisi strategi remedial konkret dan "Sudah mencapai KKTP" berisi tantangan pengayaan).
+   - **Bagian REFLEKSI GURU**: Buat daftar 4 pertanyaan evaluatif yang telah disiapkan di template Anda.
+   - **Bagian SUMBER BELAJAR**: Daftar poin referensi materi.
+   - **Bagian Tanda Tangan**: Layout dua kolom rapi untuk tanda tangan Kepala Sekolah (kiri) dan Guru (kanan), lengkap dengan nama, NIP, serta tanggal pembuatan.
+
+Pastikan seluruh konten diisi secara matang, profesional, siap pakai, dan bernilai tinggi bagi seorang guru. Jangan gunakan placeholder kosong bertanda titik-titik kecuali pada kolom input nama murid di lembar observasi.`;
+
+            // Tampilkan di area teks panel kanan
+            document.getElementById('promptOutput').value = promptText;
+        }
+
+        // Salin Teks Prompt ke Papan Klip
+        function copyPromptToClipboard() {
+            const promptTextArea = document.getElementById('promptOutput');
+            promptTextArea.select();
+            promptTextArea.setSelectionRange(0, 99999); // Untuk perangkat seluler
+
+            try {
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(promptTextArea.value).then(() => {
+                        showToast();
+                    });
+                } else {
+                    document.execCommand('copy');
+                    showToast();
+                }
+            } catch (err) {
+                document.execCommand('copy');
+                showToast();
+            }
+        }
+
+        // Tampilkan Notifikasi Sementara
+        function showToast() {
+            const toast = document.getElementById('copyToast');
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 5000);
+        }
+
+        // Jalankan inisialisasi default saat aplikasi dimuat pertama kali
+        window.onload = function() {
+            // Jalankan mapping awal untuk dropdown materi pokok
+            handleMapelChange();
+            
+            // Set default preset ke Matematika
+            const selector = document.getElementById('presetSelector');
+            selector.value = 'math';
+            loadPreset();
+        }
+    </script>
+</body>
+</html>
